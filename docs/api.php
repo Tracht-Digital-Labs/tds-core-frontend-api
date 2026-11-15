@@ -20,7 +20,7 @@ return [
         'pattern' => '/healthz',
         'tag' => 'Betrieb',
         'summary' => 'Health-Check des Frontend-Service',
-        'description' => 'Antwortet immer mit 200 und JSON — das Gateway aggregiert die '
+        'description' => 'Antwortet immer mit 200 und JSON, das Gateway aggregiert die '
             . 'Health-Antworten aller Services und darf hier nicht auf einen 5xx laufen. '
             . '`db` ist nur enthalten, wenn `DB_NAME` gesetzt ist: ein Boot ganz ohne '
             . 'Datenbank ist ein unterstützter Zustand (lokale Entwicklung, erster Start '
@@ -29,7 +29,7 @@ return [
         'responses' => [
             [
                 'status' => 200,
-                'description' => 'Status, komponierte Module und — falls konfiguriert — der DB-Zustand '
+                'description' => 'Status, komponierte Module und, falls konfiguriert, der DB-Zustand '
                     . '(`ok` / `no-schema` / `down`).',
                 'example' => '{"status":"ok","modules":["time-tracker","customers"],"db":"ok"}',
             ],
@@ -41,7 +41,7 @@ return [
         'tag' => 'Verwaltung',
         'summary' => 'Zusammengeführter RBAC-Rechtekatalog aller Module',
         'description' => 'Die Liste, aus der der Nutzer-Editor die zuweisbaren Rechte baut. '
-            . 'Rein katalogisch — die eigentliche Rechteprüfung passiert in den Routen '
+            . 'Rein katalogisch, die eigentliche Rechteprüfung passiert in den Routen '
             . 'der jeweiligen Module.',
         'auth' => 'public',
         'responses' => [
@@ -96,7 +96,7 @@ return [
         'summary' => 'Oberflächen-Einstellungen des angemeldeten Nutzers lesen',
         'description' => 'Theme, Sprache und Benachrichtigungs-Schalter, pro Nutzer '
             . 'gespeichert (Schlüssel ist die User-Id aus dem JWT), kein Admin-Gate. '
-            . 'Das Panel hält das Theme zusätzlich im `localStorage` — das ist der '
+            . 'Das Panel hält das Theme zusätzlich im `localStorage`, das ist der '
             . 'Pre-Paint-Cache, den das No-Flash-Bootstrap vor dem ersten Rendern liest; '
             . 'diese Route ist die Quelle, die der Wahl über **Geräte hinweg** folgt. '
             . 'Antwortet `no-store`: Nutzer-spezifischer Zustand hinter einem geteilten '
@@ -117,7 +117,7 @@ return [
             . 'Benachrichtigungs-Schalter löscht, die er nie angezeigt hat. Schlüssel und '
             . 'Werte laufen gegen eine geschlossene Whitelist (`theme`: `light|dark|system`, '
             . '`locale`: `de|en`, `notify_toast`/`notify_email`: `0|1`); Unbekanntes wird '
-            . 'still verworfen statt die Anfrage abzulehnen — dieselbe Konvention wie beim '
+            . 'still verworfen statt die Anfrage abzulehnen, dieselbe Konvention wie beim '
             . 'Dashboard-Layout, damit ein neueres Panel gegen ein älteres Backend nicht '
             . 'den ganzen Speichervorgang verliert.',
         'auth' => 'session',
@@ -176,7 +176,7 @@ return [
             . 'das `NotificationSource` implementiert, liefert eigene Ereignisse; der '
             . 'Cursor ist ein undurchsichtiger Sammel-Cursor über alle Module. '
             . '**Der erste Aufruf (ohne `since`) liefert nur den Cursor und keine '
-            . 'Einträge** — sonst würde jeder frisch geöffnete Tab den gesamten '
+            . 'Einträge**, sonst würde jeder frisch geöffnete Tab den gesamten '
             . 'Rückstand als Toasts anzeigen. Höchstens 20 Einträge pro Aufruf, die '
             . 'jüngsten gewinnen.',
         'auth' => 'session',
@@ -194,7 +194,7 @@ return [
                 'description' => '`{cursor, items: [{id, module, kind, message, href, variant, created_at}]}`, '
                     . 'älteste zuerst.',
             ],
-            ['status' => 401, 'description' => 'Keine oder ungültige Sitzung — die Shell stellt das Pollen dann ein.'],
+            ['status' => 401, 'description' => 'Keine oder ungültige Sitzung, die Shell stellt das Pollen dann ein.'],
         ],
     ],
     [
@@ -225,7 +225,7 @@ return [
         'pattern' => '/admin/settings/{ns:[a-z0-9-]+}',
         'tag' => 'Einstellungen',
         'summary' => 'Laufzeit-Einstellungen eines Namensraums speichern',
-        'description' => 'Ein **leer** übergebenes Geheimnis heißt „bestehenden Wert behalten" — '
+        'description' => 'Ein **leer** übergebenes Geheimnis heißt „bestehenden Wert behalten": '
             . 'so muss die maskierte Oberfläche das Geheimnis nie zurückschicken. '
             . 'Schlüssel, die nicht auf `[a-z0-9_]{1,96}` passen, werden übersprungen. '
             . 'Geheimnisse liegen AES-256-GCM-verschlüsselt in der Datenbank.',
@@ -255,7 +255,7 @@ return [
         'description' => 'Was **tatsächlich** verschickt, nicht nur was gespeichert ist: '
             . '`source` sagt, ob die Datenbank (`db`), die `MAIL_DSN` aus der Umgebung '
             . '(`env`) oder nichts (`none`) den Transport stellt. Enthält bewusst kein '
-            . 'Geheimnis — nur `password_configured`, weil der DSN das SMTP-Passwort '
+            . 'Geheimnis, nur `password_configured`, weil der DSN das SMTP-Passwort '
             . 'einbetten kann.',
         'auth' => 'admin',
         'responses' => [
@@ -328,7 +328,7 @@ return [
         'summary' => 'Testmail über die aktuelle SMTP-Konfiguration senden',
         'description' => 'Ohne `to` geht die Mail an die Adresse der angemeldeten Administration. '
             . 'SMTP scheitert an Dingen, die ein Formular nicht prüfen kann (falscher Port, '
-            . 'verweigertes Relay, falsche Zugangsdaten) — „gespeichert" ist deshalb nicht '
+            . 'verweigertes Relay, falsche Zugangsdaten), „gespeichert" ist deshalb nicht '
             . 'dasselbe wie „verschickt". Fehlermeldungen des Servers werden durchgereicht, '
             . 'Zugangsdaten darin vorher entfernt.',
         'auth' => 'admin',
@@ -341,7 +341,7 @@ return [
             ],
         ],
         'responses' => [
-            ['status' => 200, 'description' => '`{ok: true, to}` — die Mail wurde dem SMTP-Server übergeben.'],
+            ['status' => 200, 'description' => '`{ok: true, to}`, die Mail wurde dem SMTP-Server übergeben.'],
             ['status' => 401, 'description' => 'Keine Sitzung.'],
             ['status' => 403, 'description' => 'Angemeldet, aber kein Admin.'],
             ['status' => 422, 'description' => 'Kein SMTP konfiguriert oder keine gültige Empfängeradresse.'],
@@ -355,7 +355,7 @@ return [
         'summary' => 'Zentrales Stripe-Konto und Webhooks lesen',
         'description' => 'Woher der aktive Schlüssel kommt (`source`: `db` = Einstellungen, `env` = '
             . '`STRIPE_SECRET_KEY` des Hosts, `none`), Test- oder Live-Modus und die letzten vier '
-            . 'Zeichen — nie der Schlüssel selbst. `webhooks` listet je aktivem Modul mit '
+            . 'Zeichen, nie der Schlüssel selbst. `webhooks` listet je aktivem Modul mit '
             . 'Stripe-Zahlungen die Endpunkt-URL, die zu abonnierenden Ereignisse und ob dessen '
             . 'Signing Secret hinterlegt ist. Ein Modul mit eigenem Schlüssel übersteuert das '
             . 'zentrale Konto nur für sich.',
@@ -372,13 +372,13 @@ return [
         'pattern' => '/admin/stripe/test',
         'tag' => 'Einstellungen',
         'summary' => 'Verbindung zum zentralen Stripe-Konto prüfen',
-        'description' => 'Liest den Kontostand (`GET /v1/balance`) — ein Aufruf ohne Nebenwirkung. '
+        'description' => 'Liest den Kontostand (`GET /v1/balance`), ein Aufruf ohne Nebenwirkung. '
             . 'Ein gespeicherter Schlüssel ist noch kein funktionierender; ohne diesen Test wäre '
             . 'der erste Beweis eine gescheiterte Zahlung.',
         'auth' => 'admin',
         'params' => [],
         'responses' => [
-            ['status' => 200, 'description' => '`{ok: true, mode}` — Stripe hat den Schlüssel angenommen.'],
+            ['status' => 200, 'description' => '`{ok: true, mode}`: Stripe hat den Schlüssel angenommen.'],
             ['status' => 401, 'description' => 'Keine Sitzung.'],
             ['status' => 403, 'description' => 'Angemeldet, aber kein Admin.'],
             ['status' => 422, 'description' => 'Kein Stripe-Schlüssel konfiguriert.'],
@@ -390,7 +390,7 @@ return [
         'pattern' => '/admin/cors',
         'tag' => 'Einstellungen',
         'summary' => 'Effektive CORS-Freigabe lesen',
-        'description' => 'Welche Browser-Origins diese API aufrufen dürfen — mit der **Ebene**, '
+        'description' => 'Welche Browser-Origins diese API aufrufen dürfen, mit der **Ebene**, '
             . 'aus der jeder Eintrag stammt: `baseline` (fest eingebaute erste Partei, '
             . 'nicht entfernbar), `env` (`CORS_ALLOWED_ORIGINS` aus der `.env` des Hosts) '
             . 'oder `db` (im Panel gepflegt). Die drei Ebenen werden **vereinigt**, nie '
@@ -417,7 +417,7 @@ return [
         'description' => 'Speichert **nur** die zusätzliche Liste; Baseline und `.env` bleiben '
             . 'unberührt. Jeder Eintrag wird auf die Form normalisiert, die ein Browser '
             . 'im `Origin`-Header sendet (Schema + Host + optional Port, kein Pfad, kein '
-            . 'Schrägstrich am Ende) — der Vergleich ist ein exakter Zeichenkettenabgleich, '
+            . 'Schrägstrich am Ende), der Vergleich ist ein exakter Zeichenkettenabgleich, '
             . 'ein knapp danebenliegender Wert würde also dauerhaft und lautlos nichts '
             . 'freischalten. Abgelehnte Einträge kommen mit Begründung zurück, statt '
             . 'stillschweigend zu verschwinden. `*` wird abgelehnt: zusammen mit '
@@ -437,7 +437,7 @@ return [
             ['status' => 401, 'description' => 'Keine Sitzung.'],
             ['status' => 403, 'description' => 'Angemeldet, aber kein Admin.'],
             ['status' => 422, 'description' => '`origins` ist keine Liste.'],
-            ['status' => 503, 'description' => 'Keine Datenbank konfiguriert — es gibt nichts zu speichern.'],
+            ['status' => 503, 'description' => 'Keine Datenbank konfiguriert, es gibt nichts zu speichern.'],
         ],
     ],
     [
@@ -449,7 +449,7 @@ return [
             . 'plus frei angelegte) mit ihren Site-Keys, dem CORS-Zustand jeder Origin, '
             . 'den von den Modulen gemeldeten geschützten Pfad-Präfixen und dem Zähler '
             . 'des `warn`-Modus. Ein Key erscheint nur mit Präfix, Erzeugung und '
-            . '„zuletzt gesehen" — der Klartext existiert ausschließlich in der Antwort '
+            . '„zuletzt gesehen", der Klartext existiert ausschließlich in der Antwort '
             . 'von `POST /admin/sites` und ist danach nicht wiederherstellbar. '
             . 'Widerrufene Keys bleiben gelistet und sind markiert: dass eine Site einen '
             . 'Key hatte und wann er widerrufen wurde, ist genau die Frage, für die es '
@@ -484,7 +484,7 @@ return [
             ['in' => 'body', 'name' => 'label', 'type' => 'string', 'description' => 'Freier Name; leer = Name der Site.'],
         ],
         'responses' => [
-            ['status' => 201, 'description' => '`{ok: true, id, site, key, key_prefix}` — `key` ist der Klartext.'],
+            ['status' => 201, 'description' => '`{ok: true, id, site, key, key_prefix}`: `key` ist der Klartext.'],
             ['status' => 401, 'description' => 'Keine Sitzung.'],
             ['status' => 403, 'description' => 'Angemeldet, aber kein Admin.'],
             ['status' => 422, 'description' => '`site` fehlt oder ist unbekannt.'],
@@ -499,7 +499,7 @@ return [
         'description' => '`enforcement` ist absichtlich dreiwertig: `off` (Vorgabe, Verhalten '
             . 'jeder Installation vor diesem Feature), `warn` (wird ausgeliefert, aber '
             . 'gezählt und protokolliert) und `enforce` (401). Der direkte Sprung von '
-            . '`off` auf `enforce` bricht genau die Site, die man vergessen hat — und '
+            . '`off` auf `enforce` bricht genau die Site, die man vergessen hat, und '
             . 'zwar unsichtbar, weil jeder Build-Zeit-Abruf fail-soft ist und die '
             . 'gebackenen Rückfallinhalte ausliefert. `warn` ist der Weg dazwischen. '
             . 'Abgelehnte eigene Sites kommen mit Begründung zurück.',

@@ -217,13 +217,13 @@ final class CorsConfig
         // wildcard in that combination — the browser rejects the response. So
         // it would not loosen the policy, it would break every request.
         if (str_contains($raw, '*')) {
-            return [null, 'Platzhalter sind nicht möglich: mit Cookies (Allow-Credentials) verbietet der Standard „*“ — der Browser würde jede Antwort verwerfen.'];
+            return [null, 'Platzhalter sind nicht möglich: mit Cookies (Allow-Credentials) verbietet der Standard „*“, der Browser würde jede Antwort verwerfen.'];
         }
 
         $trimmed = rtrim($raw, '/');
         $parts = parse_url($trimmed);
         if ($parts === false || !isset($parts['scheme'], $parts['host'])) {
-            return [null, 'Kein gültiger Origin — erwartet wird z. B. https://example.de'];
+            return [null, 'Kein gültiger Origin, erwartet wird z. B. https://example.de'];
         }
 
         $scheme = strtolower((string) $parts['scheme']);
@@ -237,7 +237,7 @@ final class CorsConfig
         // stripping it would be worse than refusing: the admin would never learn
         // that the thing they pasted is not what gets compared.
         if (($parts['path'] ?? '') !== '' || isset($parts['query']) || isset($parts['fragment'])) {
-            return [null, 'Nur Schema, Host und ggf. Port — kein Pfad (z. B. https://example.de, nicht https://example.de/app).'];
+            return [null, 'Nur Schema, Host und ggf. Port, kein Pfad (z. B. https://example.de, nicht https://example.de/app).'];
         }
 
         $origin = $scheme . '://' . strtolower((string) $parts['host']);

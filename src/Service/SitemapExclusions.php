@@ -176,7 +176,7 @@ final class SitemapExclusions
             return [null, 'Länger als ' . self::MAX_LENGTH . ' Zeichen.'];
         }
         if (str_contains($value, '://')) {
-            return [null, 'Vollständige URL statt Pfad — nur der Pfad ab „/".'];
+            return [null, 'Vollständige URL statt Pfad, nur der Pfad ab „/".'];
         }
         if ($value[0] !== '/') {
             return [null, 'Muss mit „/" beginnen.'];
@@ -186,7 +186,7 @@ final class SitemapExclusions
             return [null, 'Muss mit genau einem „/" beginnen.'];
         }
         if (str_contains($value, '?') || str_contains($value, '#')) {
-            return [null, 'Kein Query-String und kein Fragment — der Cache kennt beides nicht.'];
+            return [null, 'Kein Query-String und kein Fragment, der Cache kennt beides nicht.'];
         }
         if (preg_match('/\s/u', $value) === 1) {
             return [null, 'Enthält Leerzeichen.'];

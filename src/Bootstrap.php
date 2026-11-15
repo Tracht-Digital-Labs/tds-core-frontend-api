@@ -594,7 +594,9 @@ final class Bootstrap
                     $secret = null;
                     try {
                         $secret = $store?->getSecret($hook->secretNamespace, $hook->secretKey);
-                    } catch (\Throwable) {
+                    } catch (\Throwable $e) {
+                        // The overview still lists the hook, as unconfigured; the log says why.
+                        error_log("[tds-core-frontend-api] webhook secret {$hook->secretNamespace}.{$hook->secretKey} unreadable: " . $e->getMessage());
                     }
                     $webhooks[] = [
                         'module' => $module->id(),
@@ -683,7 +685,7 @@ final class Bootstrap
                     ->set(CorsConfig::NAMESPACE, CorsConfig::KEY_ORIGINS, implode("\n", $accepted), false);
             } catch (\Throwable) {
                 $response->getBody()->write(json_encode([
-                    'error' => 'Einstellungen konnten nicht gespeichert werden — keine Datenbank konfiguriert.',
+                    'error' => 'Einstellungen konnten nicht gespeichert werden, keine Datenbank konfiguriert.',
                 ], JSON_THROW_ON_ERROR));
                 return $response->withStatus(503)->withHeader('Content-Type', 'application/json');
             }
@@ -806,7 +808,7 @@ final class Bootstrap
             $store = self::siteKeyStore($container);
             if ($store === null) {
                 $response->getBody()->write(json_encode([
-                    'error' => 'Site-Keys benötigen eine Datenbank — keine konfiguriert.',
+                    'error' => 'Site-Keys benötigen eine Datenbank, keine konfiguriert.',
                 ], JSON_THROW_ON_ERROR));
                 return $response->withStatus(503)->withHeader('Content-Type', 'application/json');
             }
@@ -819,7 +821,7 @@ final class Bootstrap
                 );
             } catch (\Throwable) {
                 $response->getBody()->write(json_encode([
-                    'error' => 'Key konnte nicht erzeugt werden — keine Datenbank konfiguriert.',
+                    'error' => 'Key konnte nicht erzeugt werden, keine Datenbank konfiguriert.',
                 ], JSON_THROW_ON_ERROR));
                 return $response->withStatus(503)->withHeader('Content-Type', 'application/json');
             }
@@ -927,7 +929,7 @@ final class Bootstrap
                 }
             } catch (\Throwable) {
                 $response->getBody()->write(json_encode([
-                    'error' => 'Einstellungen konnten nicht gespeichert werden — keine Datenbank konfiguriert.',
+                    'error' => 'Einstellungen konnten nicht gespeichert werden, keine Datenbank konfiguriert.',
                 ], JSON_THROW_ON_ERROR));
                 return $response->withStatus(503)->withHeader('Content-Type', 'application/json');
             }
@@ -1183,7 +1185,8 @@ final class Bootstrap
                 'level' => 'required',
                 'href' => '/einstellungen#settings-mail',
             ];
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            error_log('[tds-core-frontend-api] setup checklist: mail config unreadable: ' . MailConfig::redact($e->getMessage()));
         }
         try {
             $items[] = [
@@ -1195,7 +1198,8 @@ final class Bootstrap
                 'level' => 'recommended',
                 'href' => '/einstellungen#settings-stripe',
             ];
-        } catch (\Throwable) {
+        } catch (\Throwable $e) {
+            error_log('[tds-core-frontend-api] setup checklist: Stripe config unreadable: ' . $e->getMessage());
         }
         // The public sites, by the profile their install wizard pairs under.
         // Only CONNECTED rows count — a pending pairing has no cache token yet.

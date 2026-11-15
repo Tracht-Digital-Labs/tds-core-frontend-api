@@ -76,7 +76,7 @@ final class SettingsStore implements SettingsStoreContract
         $existing = $this->row($namespace, $key);
         $secret = $secret || ($existing !== null && (int) $existing['is_secret'] === 1);
         if ($secret && $value !== '' && trim($this->encryptionKey) === '') {
-            throw new SettingsEncryptionUnavailable('SETTINGS_ENCRYPTION_KEY is not configured — secrets cannot be stored');
+            throw new SettingsEncryptionUnavailable('SETTINGS_ENCRYPTION_KEY is not configured, secrets cannot be stored');
         }
         $stored = $secret && $value !== '' ? self::encrypt($value, $this->encryptionKey) : $value;
         $stmt = $this->pdo->prepare(

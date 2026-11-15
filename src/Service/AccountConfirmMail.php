@@ -40,11 +40,11 @@ final class AccountConfirmMail
             $html = "<p>{$greeting}</p>"
                 . '<p>an account at Tracht Digital Solutions was created with this address.</p>'
                 . "<p><a href=\"{$safeLink}\">Confirm the address</a></p>"
-                . "<p>The link works once and for {$hours} hours. If you did not sign up, ignore this mail — the account is never activated.</p>";
+                . "<p>The link works once and for {$hours} hours. If you did not sign up, ignore this mail, the account is never activated.</p>";
             $text = ($name !== '' ? "Hello {$name}," : 'Hello,') . "\n\n"
                 . "an account at Tracht Digital Solutions was created with this address.\n\n"
                 . "Confirm the address: {$link}\n\n"
-                . "The link works once and for {$hours} hours. If you did not sign up, ignore this mail — the account is never activated.\n";
+                . "The link works once and for {$hours} hours. If you did not sign up, ignore this mail, the account is never activated.\n";
             return new Email($to, $name, 'Confirm your account', $html, $text);
         }
 
@@ -52,11 +52,11 @@ final class AccountConfirmMail
         $html = "<p>{$greeting}</p>"
             . '<p>mit dieser Adresse wurde ein Konto bei Tracht Digital Solutions angelegt.</p>'
             . "<p><a href=\"{$safeLink}\">Adresse bestätigen</a></p>"
-            . "<p>Der Link gilt einmal und {$hours} Stunden lang. Wer sich nicht registriert hat, kann diese Mail ignorieren — das Konto wird dann nie aktiv.</p>";
+            . "<p>Der Link gilt einmal und {$hours} Stunden lang. Wer sich nicht registriert hat, kann diese Mail ignorieren, das Konto wird dann nie aktiv.</p>";
         $text = ($name !== '' ? "Hallo {$name}," : 'Hallo,') . "\n\n"
             . "mit dieser Adresse wurde ein Konto bei Tracht Digital Solutions angelegt.\n\n"
             . "Adresse bestätigen: {$link}\n\n"
-            . "Der Link gilt einmal und {$hours} Stunden lang. Wer sich nicht registriert hat, kann diese Mail ignorieren — das Konto wird dann nie aktiv.\n";
+            . "Der Link gilt einmal und {$hours} Stunden lang. Wer sich nicht registriert hat, kann diese Mail ignorieren, das Konto wird dann nie aktiv.\n";
         return new Email($to, $name, 'Konto bestätigen', $html, $text);
     }
 }

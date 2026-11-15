@@ -29,6 +29,7 @@ php -d date.timezone=Europe/Berlin vendor/bin/phpunit   # when touching time
 - Never run DDL inside a transaction; read `gmdate()` values back as UTC.
 - An env var added here needs a decision in the gateway's `install.php` or `check-env-parity.php`.
 - Quote any `.env` value containing a space.
+- Follows the TDS quality standard (`../tds-ops/standards/quality.md`): no AI slop, clean code.
 
 ## Topic files
 

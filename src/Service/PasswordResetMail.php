@@ -41,11 +41,11 @@ final class PasswordResetMail
             $html = "<p>{$greeting}</p>"
                 . '<p>a new password was requested for your Tracht Digital Solutions account.</p>'
                 . "<p><a href=\"{$safeLink}\">Set a new password</a></p>"
-                . "<p>The link works once and for {$minutes} minutes. If you did not request it, ignore this mail — your password stays as it is.</p>";
+                . "<p>The link works once and for {$minutes} minutes. If you did not request it, ignore this mail, your password stays as it is.</p>";
             $text = ($name !== '' ? "Hello {$name}," : 'Hello,') . "\n\n"
                 . "a new password was requested for your Tracht Digital Solutions account.\n\n"
                 . "Set a new password: {$link}\n\n"
-                . "The link works once and for {$minutes} minutes. If you did not request it, ignore this mail — your password stays as it is.\n";
+                . "The link works once and for {$minutes} minutes. If you did not request it, ignore this mail, your password stays as it is.\n";
             return new Email($to, $name, 'Reset your password', $html, $text);
         }
 
@@ -53,11 +53,11 @@ final class PasswordResetMail
         $html = "<p>{$greeting}</p>"
             . '<p>für das Konto bei Tracht Digital Solutions wurde ein neues Passwort angefordert.</p>'
             . "<p><a href=\"{$safeLink}\">Neues Passwort festlegen</a></p>"
-            . "<p>Der Link gilt einmal und {$minutes} Minuten lang. Wer die Anfrage nicht gestellt hat, kann diese Mail ignorieren — das Passwort bleibt unverändert.</p>";
+            . "<p>Der Link gilt einmal und {$minutes} Minuten lang. Wer die Anfrage nicht gestellt hat, kann diese Mail ignorieren, das Passwort bleibt unverändert.</p>";
         $text = ($name !== '' ? "Hallo {$name}," : 'Hallo,') . "\n\n"
             . "für das Konto bei Tracht Digital Solutions wurde ein neues Passwort angefordert.\n\n"
             . "Neues Passwort festlegen: {$link}\n\n"
-            . "Der Link gilt einmal und {$minutes} Minuten lang. Wer die Anfrage nicht gestellt hat, kann diese Mail ignorieren — das Passwort bleibt unverändert.\n";
+            . "Der Link gilt einmal und {$minutes} Minuten lang. Wer die Anfrage nicht gestellt hat, kann diese Mail ignorieren, das Passwort bleibt unverändert.\n";
         return new Email($to, $name, 'Passwort zurücksetzen', $html, $text);
     }
 
