@@ -499,7 +499,7 @@ return [
         'description' => '`enforcement` ist absichtlich dreiwertig: `off` (Vorgabe, Verhalten '
             . 'jeder Installation vor diesem Feature), `warn` (wird ausgeliefert, aber '
             . 'gezählt und protokolliert) und `enforce` (401). Der direkte Sprung von '
-            . '`off` auf `enforce` bricht genau die Site, die man vergessen hat, und '
+            . '`off` auf `enforce` bricht genau die Site, die man vergessen hat und '
             . 'zwar unsichtbar, weil jeder Build-Zeit-Abruf fail-soft ist und die '
             . 'gebackenen Rückfallinhalte ausliefert. `warn` ist der Weg dazwischen. '
             . 'Abgelehnte eigene Sites kommen mit Begründung zurück.',
