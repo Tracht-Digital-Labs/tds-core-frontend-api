@@ -21,7 +21,7 @@ php -d date.timezone=Europe/Berlin vendor/bin/phpunit   # when touching time
 
 - It must boot with **zero modules** and without a database.
 - Modules bind container entries unconditionally (`ExtensionBindingsTest` enforces it).
-- Modules read `UserContext`; they never verify a token themselves.
+- Modules read `UserContext`; they never verify a token themselves (one documented exception: `tds-ext-ai`'s own API tokens, see architecture.md).
 - `/healthz` reports `db`; the gateway gates on it.
 - CORS is added after `addRoutingMiddleware()`, lists every used method and header, and is a union of baseline, env and panel rows.
 - Middleware order is `add()` site-keys → auth → CORS. Touch the container only after a prefix matches.

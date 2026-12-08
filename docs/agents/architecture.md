@@ -53,6 +53,10 @@ catch-all. Only published content leaks, and every one degrades to an empty payl
 - It rebinds `UserContext` per request (safe in the one-request-per-worker model).
 - Unset `AUTH_API_URL` → no verifier → every request anonymous (boot and dev work without auth-api).
 - **Modules read `UserContext`; they never verify tokens.**
+- One documented exception: `tds-ext-ai` verifies its own personal API tokens (`tds_pat_…`, stored
+  hashed) on `/mcp` and `/ai/v1/tools/*` only, and binds a token-scoped `UserContext` just for the
+  panel routes those tools call. `AuthMiddleware` must never accept these tokens: there they would
+  open every panel route.
 
 ### `customer` → `company` dual-accept
 

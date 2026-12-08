@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Tds\CoreFrontendApi;
 
+use Tds\Ext\Ai\AiModule;
 use Tds\Ext\Analytics\AnalyticsModule;
 use Tds\Ext\Billing\BillingModule;
 use Tds\Ext\BlogCms\BlogCmsModule;
@@ -55,6 +56,7 @@ final class Modules
             new AnalyticsModule(),
             new ReferralsModule(),
             new OpensourceModule(),
+            new AiModule(),
         ];
     }
 }
