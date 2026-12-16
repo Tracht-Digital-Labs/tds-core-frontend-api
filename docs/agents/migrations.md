@@ -49,6 +49,7 @@ Each module owns a distinct date band; a new migration stays in its module's ban
 | analytics | `20261009*` |
 | referrals | `20261011*` |
 | opensource | `20261028*` |
+| freelancer-pool | `20261216*` |
 
 Check the module's `php/db/migrations/` for the exact files before adding one.
 
