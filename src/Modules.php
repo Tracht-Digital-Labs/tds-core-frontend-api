@@ -11,6 +11,7 @@ use Tds\Ext\Cards\CardsModule;
 use Tds\Ext\ContactTickets\ContactTicketsModule;
 use Tds\Ext\Customers\CustomersModule;
 use Tds\Ext\Documents\DocumentsModule;
+use Tds\Ext\FreelancerPool\FreelancerPoolModule;
 use Tds\Ext\Lexware\LexwareModule;
 use Tds\Ext\LiveChatCta\LiveChatCtaModule;
 use Tds\Ext\Messages\MessagesModule;
@@ -57,6 +58,7 @@ final class Modules
             new ReferralsModule(),
             new OpensourceModule(),
             new AiModule(),
+            new FreelancerPoolModule(),
         ];
     }
 }
