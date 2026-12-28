@@ -203,6 +203,10 @@ final class JobRunnerTest extends TestCase
         self::assertSame(200, $this->call('PUT', "/admin/jobs/{$id}", ['schedule' => '', 'runAt' => $once] + $body)->getStatusCode());
         $jobs = json_decode((string) $this->call('GET', '/admin/jobs')->getBody(), true)['jobs'];
         self::assertSame(['', $once], [$jobs[1]['schedule'], $jobs[1]['nextRun']]);
+        // Switching off needs no date.
+        self::assertSame(200, $this->call('PUT', "/admin/jobs/{$id}", ['schedule' => '', 'enabled' => false] + $body)->getStatusCode());
+        $jobs = json_decode((string) $this->call('GET', '/admin/jobs')->getBody(), true)['jobs'];
+        self::assertSame([false, null], [$jobs[1]['enabled'], $jobs[1]['nextRun']]);
         self::assertSame(200, $this->call('DELETE', "/admin/jobs/{$id}")->getStatusCode());
         self::assertSame(409, $this->call('DELETE', "/admin/jobs/{$jobs[0]['id']}")->getStatusCode());
         self::assertSame(200, $this->call('POST', "/admin/jobs/{$jobs[0]['id']}/run")->getStatusCode());
