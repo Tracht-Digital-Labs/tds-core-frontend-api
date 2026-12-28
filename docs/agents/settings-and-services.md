@@ -38,6 +38,13 @@ core-owned (`MAIL_FROM` / `MAIL_FROM_NAME`, overridable in the store); no extens
   token cannot turn the route into a relay for arbitrary links.
 - **`POST /internal/mail/account-confirm`** sends the confirmation mail of a self-registered tds-auth-api
   account (same handler, token and link rules as the reset mail; `validHours` instead of `validMinutes`).
+- **Texts and look** live in `src/Mail`. `BrandedMailer` is the one place where a mail gets its stored text
+  (`MailTemplates`, namespace `mail-templates`, only differences from the default) and the frame with logo and footer
+  (`MailFrame`). Modules declare their mails through the contract's `MailTemplateSource`. A body that starts with a
+  doctype is left alone; every other one is framed, also from modules without templates.
+- **The logo is attached (`cid:`)**, not linked, because clients block remote images. `assets/mail/logo.png` has its own
+  navy ground and stays readable in dark mode.
+- **A missing database or an unreadable stored text means the default text**, never a lost mail.
 - **Keep `symfony/mailer` and `symfony/mime` on the same major as `tds-customer-api`.** In the gateway's
   in-process mode the first-dispatched service's autoloader wins for shared packages (customer is dispatched
   before frontend by the aggregate `/healthz`). `symfony/mime` is declared explicitly.

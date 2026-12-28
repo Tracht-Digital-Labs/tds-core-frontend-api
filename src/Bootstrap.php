@@ -59,6 +59,10 @@ use Tds\Frontend\Contract\SiteConnections;
 use Tds\Frontend\Contract\SiteKeys;
 use Tds\Frontend\Contract\ScheduledJob;
 use Tds\Frontend\Contract\UserContext;
+use Tds\CoreFrontendApi\Mail\BrandedMailer;
+use Tds\CoreFrontendApi\Mail\CoreMailTemplates;
+use Tds\CoreFrontendApi\Mail\MailTemplateRoutes;
+use Tds\CoreFrontendApi\Mail\MailTemplates;
 use Tds\CoreFrontendApi\Jobs\JobRoutes;
 use Tds\CoreFrontendApi\Jobs\JobRunner;
 use Tds\CoreFrontendApi\Seo\SeoMonitor;
@@ -120,6 +124,13 @@ final class Bootstrap
             $registry->saleListeners(),
             $registry->referralResolvers(),
             static fn (\Throwable $e) => error_log('[tds-core] sale listener failed: ' . $e->getMessage()),
+        ));
+
+        // The editable mails of the base and of every module, with the stored
+        // texts. Bound here because only the registry knows the modules' ones.
+        $container->set(MailTemplates::class, new MailTemplates(
+            [...CoreMailTemplates::all(), ...$registry->mailTemplates()],
+            static fn (): SettingsStoreContract => $container->get(SettingsStoreContract::class),
         ));
 
         // Site keys gate the PUBLIC SITE-READ routes each module declares
@@ -501,16 +512,10 @@ final class Bootstrap
             }
 
             try {
-                $mailer->send(new Email(
-                    toEmail: $to,
-                    toName: $to,
-                    subject: 'Testmail aus dem Verwaltungsbereich',
-                    htmlBody: '<p>Diese Testmail bestätigt, dass der E-Mail-Versand funktioniert.</p>'
-                        . '<p>Absender: ' . htmlspecialchars($config->fromName, ENT_QUOTES) . ' &lt;'
-                        . htmlspecialchars($config->fromEmail, ENT_QUOTES) . '&gt;<br>'
-                        . 'Quelle der Konfiguration: ' . htmlspecialchars($config->source, ENT_QUOTES) . '</p>',
-                    textBody: 'Diese Testmail bestätigt, dass der E-Mail-Versand funktioniert.',
-                ));
+                $mailer->send(Email::fromTemplate(CoreMailTemplates::test(), $to, $to, [
+                    'sender' => "{$config->fromName} <{$config->fromEmail}>",
+                    'source' => $config->source,
+                ]));
             } catch (\Throwable $e) {
                 $response->getBody()->write(json_encode([
                     'ok' => false,
@@ -523,6 +528,8 @@ final class Bootstrap
             $response->getBody()->write(json_encode(['ok' => true, 'to' => $to], JSON_THROW_ON_ERROR));
             return $response->withHeader('Content-Type', 'application/json');
         });
+
+        MailTemplateRoutes::register($app, $container);
 
         // --- Mails im Auftrag von tds-auth-api (server to server) ---------------
         //
@@ -1383,10 +1390,9 @@ final class Bootstrap
                 // settings page reports the failure through the test route.
                 return new NullMailer();
             }
-            return new SmtpMailer(
-                new SymfonyMailer($transport),
-                $config->fromEmail,
-                $config->fromName,
+            return new BrandedMailer(
+                new SmtpMailer(new SymfonyMailer($transport), $config->fromEmail, $config->fromName),
+                $c->get(MailTemplates::class),
             );
         });
 
