@@ -55,12 +55,14 @@ final class MailFrame
             . '<body style="margin:0;padding:0;background-color:' . self::GROUND . '">'
             . self::table('100%', 'background-color:' . self::GROUND, self::GROUND)
             . '<tr><td align="center" style="padding:24px 12px">'
+            // Outlook knows no max-width; this table around it holds the 600px there.
+            . '<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->'
             . self::table('600', 'width:100%;max-width:600px;background-color:#ffffff;border:1px solid ' . self::LINE, '#ffffff')
             . '<tr><td bgcolor="' . self::NAVY . '" style="padding:22px 32px;background-color:' . self::NAVY . '">' . $this->logo() . '</td></tr>'
             . '<tr><td style="padding:32px;font-family:' . self::FONT . ';font-size:16px;line-height:1.6;color:' . self::INK
             . ';word-break:break-word">' . "\n" . $html . "\n" . '</td></tr>'
             . $this->footerRow()
-            . '</table></td></tr></table></body></html>';
+            . '</table><!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>';
     }
 
     /** Readable without HTML: the text plus the footer. */
