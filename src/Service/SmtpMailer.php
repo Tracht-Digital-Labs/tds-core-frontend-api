@@ -6,6 +6,7 @@ namespace Tds\CoreFrontendApi\Service;
 use Symfony\Component\Mailer\MailerInterface as SymfonyMailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email as MimeEmail;
+use Tds\CoreFrontendApi\Mail\MailFrame;
 use Tds\Frontend\Contract\Email;
 use Tds\Frontend\Contract\Mailer;
 
@@ -37,6 +38,11 @@ final class SmtpMailer implements Mailer
         }
         if ($email->replyTo !== null) {
             $message->replyTo($email->replyTo);
+        }
+
+        // Attached instead of linked: mail clients block remote images by default.
+        if (str_contains($email->htmlBody, MailFrame::LOGO_CID)) {
+            $message->embedFromPath(MailFrame::LOGO_FILE, substr(MailFrame::LOGO_CID, strlen('cid:')), 'image/png');
         }
 
         $this->transport->send($message);
