@@ -50,7 +50,7 @@ final class MailTemplateRoutes
                 array_values($templates()->all()),
             ),
             'frame' => $templates()->frameTexts(),
-            'frame_defaults' => ['logo_url' => '', 'footer' => MailFrame::DEFAULT_FOOTER],
+            'frame_defaults' => ['logo_url' => '', 'footer' => MailFrame::DEFAULT_FOOTER, 'footer_en' => MailFrame::DEFAULT_FOOTER_EN],
         ])));
 
         $app->put(self::ONE, $one(static function (MailTemplate $template, array $body, Response $res) use ($templates): Response {
@@ -60,7 +60,7 @@ final class MailTemplateRoutes
 
         $app->post(self::ONE . '/preview', $one(static function (MailTemplate $template, array $body, Response $res) use ($templates): Response {
             $mail = MailTemplateRenderer::render($template, $template->samples(), $templates()->validated($template, $body));
-            $frame = $templates()->frame();
+            $frame = $templates()->frame($template->lang);
             return self::json($res, [
                 'subject' => $mail['subject'],
                 'html' => MailFrame::forBrowser($frame->wrap($mail['subject'], $mail['html'], $template->lang)),

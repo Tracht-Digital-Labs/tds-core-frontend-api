@@ -160,6 +160,30 @@ final class MailTemplatesTest extends TestCase
         self::assertSame([], $this->store->values, 'empty fields bring the defaults back');
     }
 
+    public function testEnglishMailsHaveAnEnglishFooter(): void
+    {
+        $english = new Email('a@example.de', '', 'Hello', '<p>Hello</p>', 'Hello', lang: 'en');
+        $sent = $this->send($english);
+        self::assertStringContainsString('Legal notice', $sent->htmlBody);
+        self::assertStringContainsString('Legal notice', (string) $sent->textBody);
+        self::assertStringNotContainsString('Impressum<', $sent->htmlBody);
+        self::assertStringContainsString('Impressum<', $this->send($this->mail())->htmlBody);
+
+        // Saved by a panel without the English field: one footer for both, as before.
+        $this->templates->saveFrame(['footer' => 'Muster GmbH']);
+        self::assertStringContainsString('Muster GmbH', $this->send($english)->htmlBody);
+
+        $this->templates->saveFrame(['footer' => 'Muster GmbH', 'footer_en' => 'Muster Ltd']);
+        self::assertStringContainsString('Muster Ltd', $this->send($english)->htmlBody);
+        $this->templates->saveFrame(['footer' => 'Muster AG']);
+        self::assertSame(['Muster AG', 'Muster Ltd'], array_slice(array_values($this->templates->frameTexts()), 1));
+
+        $this->templates->saveFrame(['footer' => 'Muster GmbH', 'footer_en' => '']);
+        self::assertSame(MailFrame::DEFAULT_FOOTER_EN, $this->templates->frameTexts()['footer_en']);
+        $this->templates->saveFrame(['footer' => '', 'footer_en' => '']);
+        self::assertSame([], $this->store->values);
+    }
+
     public function testRefusesALogoThatIsNotHttps(): void
     {
         $this->expectException(\InvalidArgumentException::class);

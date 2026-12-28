@@ -31,8 +31,8 @@ final class CoreMailTemplates
                 'Passwort zurücksetzen (Englisch)',
                 'Geht an Benutzer der englischen Anmeldeseite, die ein neues Passwort anfordern.',
                 'Reset your password',
-                "{{greeting}}\n\na new password was requested for your Tracht Digital Solutions account.\n\n{{button}}\n\n"
-                    . 'The link works once and for {{minutes}} minutes. If you did not request it, ignore this mail, your password stays as it is.',
+                "{{greeting}}\n\nWe received a request to set a new password for your Tracht Digital Solutions account.\n\n{{button}}\n\n"
+                    . 'The link works once and expires after {{minutes}} minutes. If you did not make this request, you can ignore this email. Your password will not change.',
                 [self::greeting('Hello Erika Muster,'), $minutes, self::link('https://auth.tracht-digital.de/passwort-vergessen?token=beispiel&lang=en')],
                 'Reset your password',
                 'Set a new password',
@@ -62,12 +62,12 @@ final class CoreMailTemplates
                 'core:account-confirm-en',
                 'Konto bestätigen (Englisch)',
                 'Geht an die Adresse, mit der sich jemand auf der englischen Seite registriert.',
-                'Confirm your account',
-                "{{greeting}}\n\nan account at Tracht Digital Solutions was created with this address.\n\n{{button}}\n\n"
-                    . 'The link works once and for {{hours}} hours. If you did not sign up, ignore this mail, the account is never activated.',
+                'Confirm your email address',
+                "{{greeting}}\n\nAn account at Tracht Digital Solutions was created with this email address. Please confirm the address to activate the account.\n\n{{button}}\n\n"
+                    . 'The link works once and expires after {{hours}} hours. If you did not create this account, you can ignore this email. The account will not be activated.',
                 [self::greeting('Hello Erika Muster,'), $hours, self::link('https://auth.tracht-digital.de/konto-bestaetigen?token=beispiel&lang=en')],
-                'Confirm your account',
-                'Confirm the address',
+                'Confirm your email address',
+                'Confirm email address',
                 'link',
                 'en',
             );
