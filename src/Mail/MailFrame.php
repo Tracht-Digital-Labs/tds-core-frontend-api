@@ -21,6 +21,10 @@ final class MailFrame
     public const DEFAULT_FOOTER = "Tracht Digital Solutions, Elbinger Straße 19, 21493 Schwarzenbek\n"
         . '[tracht-digital.de](https://tracht-digital.de) · [Impressum](https://tracht-digital.de/legal/impressum)';
 
+    /** The imprint exists in German only, and says so. */
+    public const DEFAULT_FOOTER_EN = "Tracht Digital Solutions, Elbinger Straße 19, 21493 Schwarzenbek, Germany\n"
+        . '[tracht-digital.de](https://tracht-digital.de/en) · [Legal notice (in German)](https://tracht-digital.de/legal/impressum)';
+
     private const LOGO_ALT = 'Tracht Digital Solutions';
     private const LOGO_HEIGHT = 50;
     private const LOGO_WIDTH = 148;

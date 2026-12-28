@@ -523,9 +523,15 @@ return [
                 'type' => 'string',
                 'description' => 'Fußzeile, mit `**fett**` und `[Text](https://…)`.',
             ],
+            [
+                'in' => 'body',
+                'name' => 'footer_en',
+                'type' => 'string',
+                'description' => 'Fußzeile der englischen E-Mails. Fehlt das Feld, bleibt sie, wie sie ist.',
+            ],
         ],
         'responses' => [
-            ['status' => 200, 'description' => '`{logo_url, footer}`, wie sie jetzt gelten.'],
+            ['status' => 200, 'description' => '`{logo_url, footer, footer_en}`, wie sie jetzt gelten.'],
             ['status' => 401, 'description' => 'Keine Sitzung.'],
             ['status' => 403, 'description' => 'Angemeldet, aber kein Admin.'],
             ['status' => 422, 'description' => 'Keine https-Adresse oder Fußzeile zu lang.'],

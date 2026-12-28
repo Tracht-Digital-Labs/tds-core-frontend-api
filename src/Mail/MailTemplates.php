@@ -117,20 +117,23 @@ final class MailTemplates
         return $texts;
     }
 
-    /** @return array{logo_url:string,footer:string} */
+    /** @return array{logo_url:string,footer:string,footer_en:string} */
     public function frameTexts(): array
     {
         $stored = $this->read(self::FRAME_KEY);
+        $footer = is_string($stored['footer'] ?? null) ? $stored['footer'] : null;
         return [
             'logo_url' => is_string($stored['logo_url'] ?? null) ? $stored['logo_url'] : '',
-            'footer' => is_string($stored['footer'] ?? null) ? $stored['footer'] : MailFrame::DEFAULT_FOOTER,
+            'footer' => $footer ?? MailFrame::DEFAULT_FOOTER,
+            // An own footer from before the English one existed stood under both languages.
+            'footer_en' => is_string($stored['footer_en'] ?? null) ? $stored['footer_en'] : ($footer ?? MailFrame::DEFAULT_FOOTER_EN),
         ];
     }
 
-    public function frame(): MailFrame
+    public function frame(string $lang = 'de'): MailFrame
     {
         $texts = $this->frameTexts();
-        return new MailFrame($texts['logo_url'], $texts['footer']);
+        return new MailFrame($texts['logo_url'], $texts[$lang === 'en' ? 'footer_en' : 'footer']);
     }
 
     /**
@@ -140,14 +143,24 @@ final class MailTemplates
     public function saveFrame(array $input): void
     {
         $logo = trim(is_string($input['logo_url'] ?? null) ? $input['logo_url'] : '');
-        $footer = trim(str_replace("\r\n", "\n", is_string($input['footer'] ?? null) ? $input['footer'] : ''));
+        $footer = self::footer($input['footer'] ?? '');
+        // A panel from before the English footer does not send it; what is stored stays then.
+        $footerEn = array_key_exists('footer_en', $input)
+            ? (self::footer($input['footer_en']) ?: MailFrame::DEFAULT_FOOTER_EN)
+            : self::footer($this->read(self::FRAME_KEY)['footer_en'] ?? '');
         if ($logo !== '' && (!str_starts_with($logo, 'https://') || !MailTemplateRenderer::isSafeUrl($logo) || strlen($logo) > 1000)) {
             throw new \InvalidArgumentException('Das Logo braucht eine vollständige Adresse mit https://.');
         }
-        if (mb_strlen($footer) > self::FOOTER_MAX) {
+        if (max(mb_strlen($footer), mb_strlen($footerEn)) > self::FOOTER_MAX) {
             throw new \InvalidArgumentException('Die Fußzeile darf höchstens ' . self::FOOTER_MAX . ' Zeichen haben.');
         }
-        $changes = array_filter(['logo_url' => $logo, 'footer' => $footer === MailFrame::DEFAULT_FOOTER ? '' : $footer]);
+        $footer = $footer === MailFrame::DEFAULT_FOOTER ? '' : $footer;
+        // Beside an own German footer the English default is stored too: missing, it means "the same as German".
+        $changes = array_filter([
+            'logo_url' => $logo,
+            'footer' => $footer,
+            'footer_en' => $footer === '' && $footerEn === MailFrame::DEFAULT_FOOTER_EN ? '' : $footerEn,
+        ]);
         if ($changes === []) {
             ($this->store)()->delete(self::NAMESPACE, self::FRAME_KEY);
             return;
@@ -183,6 +196,11 @@ final class MailTemplates
                 throw new \InvalidArgumentException("Im Betreff muss {{{$placeholder->name}}} vor allen anderen Platzhaltern stehen.");
             }
         }
+    }
+
+    private static function footer(mixed $value): string
+    {
+        return trim(str_replace("\r\n", "\n", is_string($value) ? $value : ''));
     }
 
     /** @return array<string,mixed> */

@@ -18,7 +18,7 @@ final class BrandedMailer implements Mailer
     public function send(Email $email): void
     {
         $email = $this->templates->apply($email);
-        $frame = $this->templates->frame();
+        $frame = $this->templates->frame($email->lang);
         $framed = $frame->wrap($email->subject, $email->htmlBody, $email->lang);
         $text = $email->textBody ?? self::plainText($email->htmlBody);
         $this->transport->send(new Email(

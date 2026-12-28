@@ -41,7 +41,7 @@ final class AccountConfirmMailTest extends TestCase
         ]);
 
         self::assertNotNull($mail);
-        self::assertSame('Confirm your account', $mail->subject);
+        self::assertSame('Confirm your email address', $mail->subject);
         self::assertStringContainsString('&amp;lang=en', $mail->htmlBody);
     }
 
