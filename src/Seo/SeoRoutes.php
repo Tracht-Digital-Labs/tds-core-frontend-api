@@ -32,9 +32,14 @@ final class SeoRoutes
         ));
 
         $app->put('/admin/seo/sites', $admin(static function (Request $req, Response $res) use ($c): Response {
+            $body = $req->getParsedBody();
+            // The list replaces the stored one, so a body without it must not read as "delete all".
+            if (!is_array($body) || !is_array($body['sites'] ?? null)) {
+                return self::json($res, ['error' => 'Die Liste der Websites fehlt.'], 422);
+            }
             $sites = [];
             try {
-                foreach ((array) (((array) $req->getParsedBody())['sites'] ?? []) as $site) {
+                foreach ($body['sites'] as $site) {
                     $site = self::site((array) $site);
                     $sites[$site['origin']] = $site;
                 }

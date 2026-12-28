@@ -17,6 +17,7 @@ use Symfony\Component\Console\Output\NullOutput;
 use Tds\CoreFrontendApi\Jobs\JobRoutes;
 use Tds\CoreFrontendApi\Jobs\JobRunner;
 use Tds\CoreFrontendApi\Seo\SeoMonitor;
+use Tds\CoreFrontendApi\Seo\SeoRoutes;
 use Tds\Frontend\Contract\ScheduledJob;
 use Tds\Frontend\Contract\UserContext;
 
@@ -182,9 +183,11 @@ final class JobRunnerTest extends TestCase
         $user = $this->createMock(UserContext::class);
         $user->method('isAuthenticated')->willReturn($admin);
         $user->method('isAdmin')->willReturn($admin);
-        $c = new Container([UserContext::class => $user, JobRunner::class => $this->runner(['m:a' => static fn () => 'gelaufen'])]);
+        $c = new Container([UserContext::class => $user, JobRunner::class => $this->runner(['m:a' => static fn () => 'gelaufen']),
+            SeoMonitor::class => new SeoMonitor($this->pdo, static fn (): array => ['status' => 404, 'body' => '', 'type' => ''])]);
         $app = AppFactory::create(null, $c);
         JobRoutes::register($app, $c);
+        SeoRoutes::register($app, $c);
         return $app->handle((new ServerRequestFactory())->createServerRequest($method, $path)->withParsedBody($body));
     }
 
@@ -221,6 +224,28 @@ final class JobRunnerTest extends TestCase
     }
 
     // --- page monitor
+
+    public function testTheListOfSitesIsCheckedAndForAdminsOnly(): void
+    {
+        $count = fn (): int => count(json_decode((string) $this->call('GET', '/admin/seo')->getBody(), true)['sites']);
+        $before = $count();
+        self::assertGreaterThan(0, $before);
+        $ok = ['origin' => 'https://Beispiel.de/', 'name' => 'Beispiel', 'indexnowKey' => 'abcdefgh12'];
+        foreach ([['origin' => 'http://beispiel.de'], ['origin' => 'https://beispiel.de/seite'], ['name' => ' '], ['indexnowKey' => 'kurz']] as $bad) {
+            self::assertSame(422, $this->call('PUT', '/admin/seo/sites', ['sites' => [$bad + $ok]])->getStatusCode(), json_encode($bad));
+        }
+        // A body without the list must not read as "delete all".
+        self::assertSame(422, $this->call('PUT', '/admin/seo/sites', [])->getStatusCode());
+        self::assertSame(422, $this->call('PUT', '/admin/seo/sites', null)->getStatusCode());
+        foreach ([['GET', '/admin/seo'], ['PUT', '/admin/seo/sites'], ['POST', '/admin/seo/pages/1/check']] as [$method, $path]) {
+            self::assertSame(401, $this->call($method, $path, ['sites' => []], false)->getStatusCode());
+        }
+        self::assertSame($before, $count());
+        self::assertSame(404, $this->call('POST', '/admin/seo/pages/999/check')->getStatusCode());
+        self::assertSame(200, $this->call('PUT', '/admin/seo/sites', ['sites' => [$ok]])->getStatusCode());
+        $sites = json_decode((string) $this->call('GET', '/admin/seo')->getBody(), true)['sites'];
+        self::assertSame(['https://beispiel.de'], array_column($sites, 'origin'));
+    }
 
     public function testTheMonitorChecksPagesAndReportsOnlyChanges(): void
     {
