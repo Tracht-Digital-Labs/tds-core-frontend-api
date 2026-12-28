@@ -41,6 +41,7 @@ php -d date.timezone=Europe/Berlin vendor/bin/phpunit   # when touching time
 | [docs/agents/user-data.md](docs/agents/user-data.md) | Touching preferences, dashboard layout, notifications or time handling |
 | [docs/agents/migrations.md](docs/agents/migrations.md) | Adding a migration, a module or a self-bootstrapped table |
 | [docs/agents/pitfalls.md](docs/agents/pitfalls.md) | Any change; the traps carried from the four APIs |
+| [docs/agents/scheduled-jobs.md](docs/agents/scheduled-jobs.md) | Work the backend does by itself, page monitor (SEO, GEO, AEO) |
 | [docs/agents/testing.md](docs/agents/testing.md) | Writing or running tests |
 
 Operator handbook for the public sites: [SITES.md](SITES.md). Base route docs: `docs/api.php`.

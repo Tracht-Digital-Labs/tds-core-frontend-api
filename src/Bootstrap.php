@@ -57,7 +57,12 @@ use Tds\Frontend\Contract\SiteCache;
 use Tds\Frontend\Contract\SiteConnectionIdentity;
 use Tds\Frontend\Contract\SiteConnections;
 use Tds\Frontend\Contract\SiteKeys;
+use Tds\Frontend\Contract\ScheduledJob;
 use Tds\Frontend\Contract\UserContext;
+use Tds\CoreFrontendApi\Jobs\JobRoutes;
+use Tds\CoreFrontendApi\Jobs\JobRunner;
+use Tds\CoreFrontendApi\Seo\SeoMonitor;
+use Tds\CoreFrontendApi\Seo\SeoRoutes;
 use Tds\Frontend\Contract\Stripe\CurlStripeApi;
 use Tds\Frontend\Contract\Stripe\StripeApi;
 use Tds\Frontend\Contract\Stripe\StripeException;
@@ -1122,6 +1127,22 @@ final class Bootstrap
             $response->getBody()->write(json_encode(self::backendPackageVersions(), JSON_THROW_ON_ERROR));
             return $response->withHeader('Content-Type', 'application/json')->withHeader('Cache-Control', 'no-store');
         });
+
+        // The work the backend does by itself, and its first own job.
+        $container->set(SeoMonitor::class, static fn ($c): SeoMonitor => SeoMonitor::overHttps($c->get(PDO::class)));
+        $container->set(JobRunner::class, static fn ($c): JobRunner => new JobRunner($c->get(PDO::class), [
+            ...$registry->scheduledJobs(),
+            'core:seo' => new ScheduledJob(
+                'core:seo',
+                'Sichtbarkeit prüfen (SEO, GEO, AEO)',
+                'Prüft die öffentlichen Seiten und meldet neue und geänderte an Suchmaschinen.',
+                '*/10 * * * *',
+                static fn (): string => $c->get(SeoMonitor::class)->run(),
+                90,
+            ),
+        ]));
+        JobRoutes::register($app, $container);
+        SeoRoutes::register($app, $container);
 
         // The admin frontend's API reference: the base plus every composed
         // module, introspected from the registered Slim routes at request time

@@ -19,6 +19,7 @@ shop, cards, analytics, referrals, opensource.
 | User data | `GET` / `PUT /me/preferences`, `GET` / `PUT /me/dashboard-layout`, `GET /me/notifications` |
 | Settings | `GET` / `PUT /admin/settings/{ns}`, `GET /admin/mail`, `POST /admin/mail/test`, `GET /admin/stripe`, `POST /admin/stripe/test`, `GET` / `PUT /admin/cors` |
 | Sites | `GET` / `POST` / `PUT /admin/sites`, `DELETE /admin/sites/{id}`, `POST /sites/handshake`, `POST /sites/pairings/exchange`, `POST /sites/pairings/finalize`, `GET /content/sitemap-exclusions` |
+| Zeitpläne, Sichtbarkeit | `GET` / `POST /jobs/tick`, `/admin/jobs*`, `/admin/seo*`: see [scheduled-jobs.md](scheduled-jobs.md) |
 | Modules | `GET /admin/modules` (installed `tracht-digital-solutions/*` Composer versions) |
 
 The base's own routes are documented in `docs/api.php` (the base isn't a `Module`).

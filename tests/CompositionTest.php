@@ -171,4 +171,14 @@ final class CompositionTest extends TestCase
                 ->withParsedBody(['layout' => []])
         )->getStatusCode());
     }
+
+    public function testEveryModuleJobHasAValidSchedule(): void
+    {
+        $jobs = (new \Tds\Frontend\Contract\ModuleRegistry(\Tds\CoreFrontendApi\Modules::enabled()))->scheduledJobs();
+        self::assertArrayHasKey('support-tickets:mailbox', $jobs);
+        self::assertArrayHasKey('blog-cms:scheduled', $jobs);
+        foreach ($jobs as $job) {
+            self::assertNotNull(\Tds\CoreFrontendApi\Jobs\CronSchedule::parse($job->schedule)->next(time()), $job->id);
+        }
+    }
 }
